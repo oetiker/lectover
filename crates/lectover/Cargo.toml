@@ -14,7 +14,7 @@ audiopus = "0.3.0-rc.0"
 # Direct dep only to enable a static libopus; .cargo/config.toml forces the bundled-source build.
 audiopus_sys = { version = "0.2.2", features = ["static"] }
 clap = { version = "4.6.7", features = ["derive"] }
-fancy-regex = "0.20.0"
+fancy-regex = "0.21.0"
 hound = "3.5.1"
 html5ever = "0.40.1"
 indexmap = { version = "2.14.2", features = ["serde"] }
