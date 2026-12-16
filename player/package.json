@@ -9,6 +9,6 @@
     "build": "node -e \"console.log('lectover.js ships as written; nothing to build')\""
   },
   "devDependencies": {
-    "jsdom": "^31.0.1"
+    "jsdom": "^31.3.0"
   }
 }
