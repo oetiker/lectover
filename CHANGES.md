@@ -13,6 +13,14 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### New
 
+### Changed
+
+### Fixed
+
+## 0.5.0 - 2026-12-26
+
+### New
+
 - Static Ghost pages, for example an "About" or FAQ page, can be read aloud like posts: `lectover render` and `lectover dev build` accept their URL or slug, and the player appears on them. The spoken intro of a page gives only its title. `--since` and `--until` still select posts only.
 
 ### Changed
