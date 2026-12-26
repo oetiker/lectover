@@ -1051,9 +1051,9 @@ dependencies = [
 
 [[package]]
 name = "rusty_mp3"
-version = "1.2.1"
+version = "1.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f37463efde60798ce44c76c50a19ee1b4a20862a102e33981be69dc7c3a9736e"
+checksum = "fbcf09e75fd90bdd9aa240ada0dd04d67fe3f6009f6c67cc8059b0035dd2c612"
 
 [[package]]
 name = "scopeguard"
