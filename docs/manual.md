@@ -64,7 +64,7 @@ A take that scores below 0.90 is generated again with the next seed, for up to f
 A forced aligner gives the time of every word.
 
 The result is an Ogg/Opus file, an MP3 copy (64 kbps, 24 kHz mono) and a JSON file of word timings per voice, plus a `manifest.json`, under `<deploy tree>/<domain>/<slug>/`.
-File names carry a content hash, `<voice>.<hash>.ogg`, `<voice>.<hash>.mp3` and `<voice>.<hash>.json`; the Ogg and the timings share one hash.
+File names carry a content hash, `<voice>.<hash>.ogg`, `<voice>.<hash>.mp3` and `<voice>.<hash>.json`. Each file has the hash of its own content.
 The player script plays the audio on the post or static page and highlights the spoken word; **render** writes it as `<deploy tree>/lectover.js`.
 
 Every recording opens with a spoken intro naming the title, the authors and the publication date (for a static page only the title), followed by the site's `intro.wav`.

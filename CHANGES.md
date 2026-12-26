@@ -21,6 +21,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- After an edit in Ghost that changed only the markup of a post and a new `lectover render`, the player stayed hidden for returning visitors, with "does not match block … re-render the audio" in the browser console. The timings file now gets a new name whenever its content changes, so browsers load the new one.
+- The player now also appears when the page address ends in `/index.html` or `/index.htm`; before, it stayed hidden without a message.
+
 ## 0.4.0 - 2026-11-26
 
 ### Changed

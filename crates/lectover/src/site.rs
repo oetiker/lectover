@@ -165,7 +165,9 @@ pub struct VoiceTarget<'a> {
 /// manifest.json.
 ///
 /// Order: both files renamed into place, timings written, manifest rewritten atomically, and
-/// only then the voice's previous files removed. The timings file is named by the Ogg digest.
+/// only then the voice's previous files removed. The timings file is named by its own digest: a
+/// Ghost edit that changes only markup gives new block hashes for the same audio, and browsers
+/// keep a hashed name for a year without asking again.
 pub fn publish_voice(
     target: &VoiceTarget,
     ogg_tmp: &Path,
@@ -186,7 +188,10 @@ pub fn publish_voice(
     let mp3_digest = short_digest(&read(mp3_tmp)?);
     let audio = format!("{voice}.{ogg_digest}.ogg");
     let mp3 = format!("{voice}.{mp3_digest}.mp3");
-    let tfile = format!("{voice}.{ogg_digest}.json");
+    let tfile = format!(
+        "{voice}.{}.json",
+        short_digest(to_python_json(timings).as_bytes())
+    );
 
     for (tmp, name) in [(ogg_tmp, &audio), (mp3_tmp, &mp3)] {
         fs::rename(tmp, slug_dir.join(name))

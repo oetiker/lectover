@@ -33,6 +33,14 @@ test("static page: player starts, link before the first block", async () => {
   assert.ok(s.blocks[0].el.previousElementSibling.querySelector(".lo-listen"));
 });
 
+for (const file of ["index.html", "index.htm"]) {
+  test(`page URL ending in /${file}: the slug is the folder before it`, async () => {
+    const s = await setup({ pageOpts: { url: "https://olten.jetzt/frohburg-spiel-satz-patt/" + file } });
+    assert.ok(await run(s));
+    assert.equal(s.fetch.calls[0].url, BASE + "manifest.json");
+  });
+}
+
 test("neither post nor page body: no fetch, null", async () => {
   const s = await setup({ pageOpts: { bodyClass: "home-template" } });
   const before = s.doc.documentElement.outerHTML;

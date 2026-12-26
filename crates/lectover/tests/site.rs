@@ -133,7 +133,6 @@ fn republish_replaces_previous_set() {
     );
     assert_eq!(entry["audio"], name(&oggs[0]));
     assert_eq!(entry["timings"], name(&jsons[0]));
-    assert_eq!(oggs[0].file_stem(), jsons[0].file_stem());
     assert_eq!(fs::read(&oggs[0]).unwrap(), b"two");
     assert_eq!(entry["duration"], 12.5);
     assert_eq!(read_json(&site.join("manifest.json")), m);
@@ -152,11 +151,12 @@ fn manifest_bytes_match_python_json_dumps() {
     let audio = m["voices"][0]["audio"].as_str().unwrap();
     let stem = audio.strip_suffix(".ogg").unwrap();
     let mp3 = m["voices"][0]["mp3"].as_str().unwrap();
+    let tfile = m["voices"][0]["timings"].as_str().unwrap();
     let site = tmp.path().join("site");
     // key order and separators exactly as Python's json.dumps(ensure_ascii=False)
     let want = format!(
         "{{\"voices\": [{{\"id\": \"erzaehler\", \"label\": \"Erzähler\", \"audio\": \"{stem}.ogg\", \
-         \"mp3\": \"{mp3}\", \"timings\": \"{stem}.json\", \"duration\": 12.5}}], \"version\": 1, \"slug\": \"my-post\", \
+         \"mp3\": \"{mp3}\", \"timings\": \"{tfile}\", \"duration\": 12.5}}], \"version\": 1, \"slug\": \"my-post\", \
          \"post_updated_at\": \"2026-10-31T10:00:00.000+01:00\", \"default\": \"erzaehler\"}}"
     );
     assert_eq!(
@@ -164,7 +164,7 @@ fn manifest_bytes_match_python_json_dumps() {
         want
     );
     assert_eq!(
-        fs::read_to_string(site.join(format!("{stem}.json"))).unwrap(),
+        fs::read_to_string(site.join(tfile)).unwrap(),
         "{\"version\": 1, \"voice\": \"erzaehler\", \"duration\": 12.5, \"blocks\": \
          [{\"tag\": \"p\", \"hash\": \"aaaaaaaa\", \"words\": []}]}"
     );
@@ -206,6 +206,37 @@ fn republish_same_ogg_new_mp3_keeps_both() {
     assert!(site
         .join(m["voices"][0]["timings"].as_str().unwrap())
         .exists());
+}
+
+/// Web hosts serve the hashed files as immutable, so a browser never asks again for a name it
+/// has. On 2026-12-08 a Ghost edit changed only page markup: same audio, new block hashes, same
+/// timings name, and returning readers' players turned themselves off.
+#[test]
+fn new_timings_for_the_same_audio_get_a_new_name() {
+    let tmp = tempfile::tempdir().unwrap();
+    let publish = |hash: &str| {
+        publish_h(
+            tmp.path(),
+            "erzaehler",
+            "E",
+            b"same",
+            b"msame",
+            &[hash],
+            "erzaehler",
+        )
+        .unwrap()["voices"][0]
+            .clone()
+    };
+    let before = publish("aaaaaaaa");
+    let after = publish("bbbbbbbb");
+    assert_eq!(before["audio"], after["audio"]);
+    assert_ne!(before["timings"], after["timings"]);
+    let site = tmp.path().join("site");
+    let jsons = glob(&site, "erzaehler.", ".json");
+    assert_eq!(jsons.len(), 1, "the old timings file is removed");
+    assert_eq!(after["timings"], name(&jsons[0]));
+    let want = format!("erzaehler.{}.json", sha8(&fs::read(&jsons[0]).unwrap()));
+    assert_eq!(after["timings"], want.as_str());
 }
 
 #[test]

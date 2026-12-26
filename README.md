@@ -334,8 +334,8 @@ lectover cache prune --dry-run
 Output goes to `<deploy tree>/<domain>/<slug>/`, where `<domain>` is the
 site's config key: `manifest.json` plus `<voice>.<hash>.ogg`,
 `<voice>.<hash>.mp3` and `<voice>.<hash>.json` per voice. The MP3 (64 kbps,
-24 kHz mono) is always written beside the Ogg and has its own content hash;
-the `.json` timings are shared with the Ogg (same hash). Only public posts are
+24 kHz mono) is always written beside the Ogg, and the `.json` file holds the
+word timings for both. Each file has its own content hash. Only public posts are
 rendered. Re-render after editing a post; the player verifies the text against
 the timings and stays silent (with a console warning) if they no longer match.
 

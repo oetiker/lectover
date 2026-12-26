@@ -66,6 +66,8 @@
 
   function slugFromPath(pathname) {
     var parts = String(pathname).split("/").filter(function (p) { return p !== ""; });
+    // "/my-post/index.html" is the same page as "/my-post/" (lectover dev serve, static copies).
+    if (/^index\.html?$/.test(parts[parts.length - 1])) parts.pop();
     if (!parts.length) return null;
     try {
       return decodeURIComponent(parts[parts.length - 1]);
