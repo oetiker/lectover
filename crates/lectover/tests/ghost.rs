@@ -55,6 +55,23 @@ fn slug_from_url_and_plain() {
     );
 }
 
+#[test]
+fn slug_from_url_ignores_index_html() {
+    for url in [
+        "https://olten.jetzt/a-b/index.html",
+        "https://olten.jetzt/a-b/index.htm",
+        "https://olten.jetzt/a-b/index.html?ref=x#top",
+    ] {
+        assert_eq!(slug_from_arg(url).unwrap(), "a-b", "{url}");
+    }
+    assert_eq!(
+        slug_from_arg("https://olten.jetzt/index.html")
+            .unwrap_err()
+            .to_string(),
+        "no post slug in URL: https://olten.jetzt/index.html"
+    );
+}
+
 fn site(url: &str, key: SecretRef) -> SiteSettings {
     SiteSettings {
         domain: "example.org".into(),
