@@ -17,7 +17,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
-- The player no longer adds a class to the paragraphs it reads. Ghost's Casper theme styles only quotes without a class, so quotes lost their font, size, italics and side bar.
+- The player no longer adds a class to the paragraphs it reads. Ghost's Casper theme styles only quotes without a class, so quotes lost their font, size, italics and side bar. A site with its own CSS for `.lo-blk` has to select `[data-lo-blk]` instead.
+- `lectover render` and `lectover dev build` now accept a post address that ends in `/index.html` or `/index.htm`; before, they looked for a post named `index.html` and stopped with "no post or page found".
 
 ## 0.5.0 - 2026-12-26
 

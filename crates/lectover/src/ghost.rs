@@ -83,7 +83,12 @@ pub fn slug_from_arg(arg: &str) -> Result<String> {
     let arg = arg.trim();
     if arg.starts_with("http://") || arg.starts_with("https://") {
         let parsed = url::Url::parse(arg).map_err(|_| anyhow!("no post slug in URL: {arg}"))?;
-        let last = parsed.path().split('/').rfind(|s| !s.is_empty());
+        let mut parts = parsed.path().split('/').rev().filter(|s| !s.is_empty());
+        // "/my-post/index.html" is the same page as "/my-post/", as in slugFromPath of the player.
+        let last = match parts.next() {
+            Some("index.html" | "index.htm") => parts.next(),
+            other => other,
+        };
         return match last {
             Some(s) => Ok(s.to_string()),
             None => bail!("no post slug in URL: {arg}"),
