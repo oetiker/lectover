@@ -46,6 +46,17 @@ test("style injected once and nothing visible before start", async () => {
   assert.equal(s.bar.hidden, true);
 });
 
+test("blocks get no class attribute, so theme rules like blockquote:not([class]) keep matching", async () => {
+  const s = await setup();
+  for (const b of s.blocks) {
+    assert.ok(!b.el.classList.contains("lo-blk"));
+    assert.ok(b.el.hasAttribute("data-lo-blk"));
+  }
+  const plain = s.blocks.filter((b) => !b.el.className);
+  assert.ok(plain.length > 0);
+  assert.ok(plain.every((b) => !b.el.hasAttribute("class")));
+});
+
 test("byline Anhören link after reading time starts at the top of the audio", async () => {
   const s = await setup();
   const next = s.doc.querySelector(".byline-reading-time").nextElementSibling;

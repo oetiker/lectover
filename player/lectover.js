@@ -578,9 +578,10 @@
     ".lo-active .lo-w.lo-read{opacity:.45}",
     ".lo-active .lo-w.lo-cur{background:#ffe68a;box-shadow:0 0 0 2px #ffe68a;border-radius:3px;opacity:1}",
     ".lo-active body{padding-bottom:84px}",
-    ".lo-blk{position:relative}",
+    // A data attribute, not a class: themes style plain elements with :not([class]) (Casper's blockquote).
+    "[data-lo-blk]{position:relative}",
     ".lo-spk{position:absolute;left:-52px;top:-1px;width:36px;height:36px;margin:0;padding:0;border-radius:50%;border:1px solid #e3e3e3;background:#fff;color:#d6402a;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .15s,transform .15s;box-shadow:0 1px 4px rgba(0,0,0,.08);font:inherit;line-height:1}",
-    ".lo-blk:hover>.lo-spk,.lo-spk:focus-visible{opacity:1}",
+    "[data-lo-blk]:hover>.lo-spk,.lo-spk:focus-visible{opacity:1}",
     ".lo-spk:hover{transform:scale(1.08);background:#fff5f3}",
     ".lo-spk svg{width:18px;height:18px}",
     "@media (max-width:820px){.lo-spk{display:none}}",
@@ -757,7 +758,7 @@
 
     // Hover speaker per block.
     blocks.forEach(function (b, bi) {
-      b.el.classList.add("lo-blk");
+      b.el.setAttribute("data-lo-blk", "");
       var btn = el(doc, "button", "lo-spk", SVG_SPK);
       btn.type = "button";
       btn.setAttribute("aria-label", "Ab hier vorlesen");

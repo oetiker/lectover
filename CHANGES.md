@@ -17,6 +17,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- The player no longer adds a class to the paragraphs it reads. Ghost's Casper theme styles only quotes without a class, so quotes lost their font, size, italics and side bar.
+
 ## 0.5.0 - 2026-12-26
 
 ### New
