@@ -10,18 +10,18 @@
 class Lectover < Formula
   desc "Read-aloud audio with word timings for Ghost blog posts"
   homepage "https://github.com/oetiker/lectover"
-  version "0.5.0"
+  version "0.5.1"
   license "AGPL-3.0-or-later"
 
   # BOTTLE-START
   bottle do
-    root_url "https://github.com/oetiker/lectover/releases/download/v0.5.0"
-    sha256 cellar: :any_skip_relocation, arm64_big_sur: "f4cc99ec9839be1800716338f37ed9ce5884e2020be060b47adb748a9de1ccc5"
+    root_url "https://github.com/oetiker/lectover/releases/download/v0.5.1"
+    sha256 cellar: :any_skip_relocation, arm64_big_sur: "f392d8a43de729a5eb0167243e4e6692ed6b9154e5caec55de4c71b90748aaf1"
   end
   # BOTTLE-END
 
   url "https://github.com/oetiker/lectover/releases/download/v#{version}/lectover-#{version}-aarch64-apple-darwin.tar.gz"
-  sha256 "b703c98509a9d8937a6e6f42f0990405e5e96650f6ad1799b1d61bf6282793ba" # mac-arm
+  sha256 "c36c979298a14e96283429c138cf794fd7d310f3b63c63562b603a74afd386bb" # mac-arm
 
   # A url inside on_macos/on_arm leaves Linux and Intel Macs with no url at
   # all, and brew then fails with "formula requires at least a URL" and a
