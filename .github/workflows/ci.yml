@@ -85,6 +85,11 @@ jobs:
   # caller's needs. So this job stays here and reads release-verdict (D33).
   # On a release pull request the test results do not count: Create release
   # PR tested exactly the head that carries the release-built status.
+  #
+  # needs.*.result misses a job that never ran: GitHub found no macOS runner
+  # for lectover's test job, gave up after 15 minutes, and neither 'failure'
+  # nor 'cancelled' was in needs.*.result (#200). The check runs of the commit
+  # do list that job as cancelled, so ordinary mode reads those as well.
   ci-passed:
     if: always()
     needs: [man, rust, local, player, release-pr-current, release-verdict]
@@ -92,15 +97,22 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      checks: read
     steps:
       - name: Judge the needed jobs
         env:
+          GH_TOKEN: ${{ github.token }}
+          # The check runs of a pull request sit on its head, not on the merge
+          # commit in github.sha.
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          NEEDS: ${{ toJSON(needs) }}
           VERDICT: ${{ needs.release-verdict.result }}
           MODE: ${{ needs.release-verdict.outputs.mode }}
           OK: ${{ needs.release-verdict.outputs.ok }}
           MESSAGE: ${{ needs.release-verdict.outputs.message }}
           FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
           if [ "$VERDICT" != success ]; then
             echo "::error::release-verdict did not succeed ($VERDICT); no verdict, no green"
             exit 1
@@ -119,5 +131,28 @@ jobs:
           fi
           if [ "$FAILED" = true ]; then
             echo "::error::a job this one needs failed or was cancelled"
+            exit 1
+          fi
+          # A run's jobs carry its id in details_url. This job is one of them,
+          # so an empty list means the answer is wrong, not that all is well.
+          jobs=
+          for try in 1 2 3; do
+            if all=$(gh api --paginate \
+                "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs?filter=latest&per_page=100" \
+                --jq '.check_runs[] | [.details_url, .status, .conclusion // "none", .name] | @tsv'); then
+              jobs=$(grep -F "/actions/runs/$GITHUB_RUN_ID/" <<< "$all" || true)
+              [ -z "$jobs" ] || break
+            fi
+            sleep 10
+          done
+          if [ -z "$jobs" ]; then
+            echo "::error::could not read the jobs of this run; no verdict, no green"
+            exit 1
+          fi
+          # 'failure' is left to needs, which knows about continue-on-error.
+          lost=$(awk -F '\t' '$2 == "completed" && $3 !~ /^(success|skipped|neutral|failure)$/ {
+            printf "%s%s (%s)", sep, $4, $3; sep = ", " }' <<< "$jobs")
+          if [ -n "$lost" ]; then
+            echo "::error::did not run to a result: $lost"
             exit 1
           fi
